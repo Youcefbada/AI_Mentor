@@ -43,6 +43,7 @@ class PackageIntegrityTests(unittest.TestCase):
     def test_internal_markdown_links_exist(self):
         docs = [
             WORKSPACE_ROOT / "AGENTS.md",
+            WORKSPACE_ROOT / "README.md",
             ROOT / "PROJECT_INSTRUCTIONS.md",
             ROOT / "START_HERE.md",
             ROOT / "README.md",
@@ -50,18 +51,21 @@ class PackageIntegrityTests(unittest.TestCase):
         for doc in docs:
             self.assertTrue(doc.is_file(), f"Missing doc: {doc}")
             text = doc.read_text(encoding="utf-8")
-            base = WORKSPACE_ROOT if doc == WORKSPACE_ROOT / "AGENTS.md" else ROOT
+            base = WORKSPACE_ROOT if doc.parent == WORKSPACE_ROOT else ROOT
             for rel_path in re.findall(
-                r"`((?:personal-advisory-board/)?(?:skills|knowledge|evals|tools|github_resources)/[^`\s*]+|\.\./AGENTS\.md|(?:PROJECT_INSTRUCTIONS|START_HERE|README|AGENTS)\.md)`",
+                r"`((?:personal-advisory-board/)?(?:skills|knowledge|evals|tools|github_resources)/[^`\s*]+|\.\./AGENTS\.md|(?:PROJECT_INSTRUCTIONS|START_HERE|README|AGENTS)\.md)`|\[[^\]]+\]\(([^)#\s]+)\)",
                 text,
             ):
-                if rel_path == "AGENTS.md" or rel_path == "../AGENTS.md":
+                target = rel_path[0] or rel_path[1]
+                if target.startswith(("http://", "https://")):
+                    continue
+                if target == "AGENTS.md" or target == "../AGENTS.md":
                     candidate = WORKSPACE_ROOT / "AGENTS.md"
-                elif rel_path.startswith("personal-advisory-board/"):
-                    candidate = WORKSPACE_ROOT / rel_path
+                elif target.startswith("personal-advisory-board/"):
+                    candidate = WORKSPACE_ROOT / target
                 else:
-                    candidate = base / rel_path
-                self.assertTrue(candidate.exists(), f"Broken reference {rel_path!r} in {doc.name}")
+                    candidate = base / target
+                self.assertTrue(candidate.exists(), f"Broken reference {target!r} in {doc}")
 
     def test_evals_json_schema_and_coverage(self):
         evals_path = ROOT / "evals" / "evals.json"
