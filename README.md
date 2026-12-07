@@ -1,6 +1,8 @@
 # AI Mentor — Personal Advisory Board
 
-A modular, privacy-first **Personal Advisory Board** built as an interoperable set of Agent Skills, project instructions, curated decision frameworks, and a local SQLite memory engine.
+[![CI](https://github.com/Youcefbada/AI_Mentor/actions/workflows/ci.yml/badge.svg)](https://github.com/Youcefbada/AI_Mentor/actions/workflows/ci.yml)
+
+A modular, privacy-first **Personal Advisory Board** built as an interoperable set of Agent Skills, project instructions, curated decision frameworks, a local SQLite memory engine, and zero-dependency eval/export tooling.
 
 Its core voice is **one consistent, grounded life mentor** speaking natural **Algerian Darija** (Arabic script by default, adapting seamlessly to Latin-letter Darija/Arabizi, French, or English when requested, while using French and English technical terms where clearest).
 
@@ -20,6 +22,7 @@ Generic AI assistants either dump long motivational checklists before understand
 
 ```text
 AI_Mentor/
+├── .github/workflows/ci.yml                       # Automated CI checks on push & pull requests
 ├── AGENTS.md                                      # Workspace bootstrap rules for AI coding/chat agents
 ├── README.md                                      # Project overview (this file)
 └── personal-advisory-board/
@@ -42,11 +45,13 @@ AI_Mentor/
     │   ├── psychological-support/SKILL.md
     │   └── critical-thinking-research/SKILL.md
     ├── tools/
-    │   └── mentor_memory.py                       # Local SQLite memory & accountability CLI
+    │   ├── mentor_memory.py                       # Local SQLite memory & accountability CLI
+    │   ├── run_evals.py                           # Dry-run & multi-provider behavioral eval runner
+    │   └── export_bundle.py                       # One-command exporter for single-file prompts & Agent Skills
     ├── evals/
     │   ├── evals.json                             # 27 behavioral eval scenarios across all 12 skills
     │   ├── test_memory.py                         # Memory CLI, cross-lingual recall & privacy unit tests
-    │   └── test_package.py                        # Skill frontmatter, routing, link & eval coverage checks
+    │   └── test_package.py                        # Skill frontmatter, routing, link, tool & eval coverage checks
     └── github_resources/
         └── GITHUB_RESOURCES.md                    # External Agent Skills references and license cautions
 ```
@@ -79,7 +84,7 @@ AI_Mentor/
 ### Key Capabilities
 - **Consent-gated per speaker:** Recording starts **off** (`status`) until you run `resume`, and `pause` stops new writes while still allowing inspection, corrections, and deletion. Multi-participant support via `--person NAME`.
 - **Causal tracking graph:** Links `goal` → `decision` → `commitment` → `outcome` (`progress` / `completed` / `stopped`) and `check-in` notes with verbatim supporting quotes and `Africa/Algiers` dates.
-- **Cross-lingual recall:** Searches across Darija, Arabic, French, and English with `NFKD` accent folding, `ة`/`ه` & `أإآ` normalization, Arabic prefix stripping (`ال`, `وال`, `بال`, etc.), and cross-lingual synonym matching.
+- **Cross-lingual recall:** Searches across Darija, Arabizi (`qraya`, `flous`, `khedma`), Arabic, French, and English with `NFKD` accent folding, `ة`/`ه` & `أإآ` normalization, Arabic prefix stripping (`ال`, `وال`, `بال`, etc.), and cross-lingual synonym matching.
 - **Return-visit briefings:** `brief` surfaces saving state, active `constraints`, open goals and commitments, `review_due` items with `overdue_days`, the last `check-in`, and recent outcomes.
 
 ### Quick Command Reference
@@ -126,8 +131,15 @@ python3 personal-advisory-board/tools/mentor_memory.py forget study-cap --versio
    > «نبدأو جلسة mentoring تاع ساعتين. الموضوع هو [الموضوع]، وحاب نخرج بـ[قرار أو نتيجة]. اهدر معايا بالدارجة، مباشرة وبلا مجاملات. إذا تشوف خلل في كلامي، قولّي وين وعلاش. نخدمو أول خطوة مع بعض ونحددو واش نراجع من بعد.»
 
 ### Option B: Standalone Chat / Custom Project (Claude, ChatGPT, Gemini)
-1. Paste or attach [PROJECT_INSTRUCTIONS.md](personal-advisory-board/PROJECT_INSTRUCTIONS.md) as your project/system instructions.
-2. Add [human-conversation/SKILL.md](personal-advisory-board/skills/human-conversation/SKILL.md) plus the relevant specialist `SKILL.md` files (and [FRAMEWORKS.md](personal-advisory-board/knowledge/FRAMEWORKS.md)) to your project knowledge.
+1. Generate a ready-to-paste unified bundle in one command:
+   ```bash
+   python3 personal-advisory-board/tools/export_bundle.py --mode single-file --out dist/mentor_bundle.md
+   ```
+   Or copy all 12 Agent Skills directly into another workspace's skills directory (e.g. `.agents/skills` or `.claude/skills`):
+   ```bash
+   python3 personal-advisory-board/tools/export_bundle.py --mode skills-dir --dest .agents/skills
+   ```
+2. Paste `dist/mentor_bundle.md` (or attach `personal-advisory-board/PROJECT_INSTRUCTIONS.md`, `personal-advisory-board/knowledge/FRAMEWORKS.md`, and selected `SKILL.md` files) into your project knowledge.
 3. If the chat environment lacks local shell access, ask the mentor for a copyable session summary at the close of each session.
 
 ---
@@ -140,9 +152,19 @@ Run the full automated unit and package integrity suite:
 python3 -m unittest discover -s personal-advisory-board/evals -v
 ```
 
+Run behavioral evals in offline prompt-assembly mode (`--dry-run`) or live against Gemini, OpenAI, or Anthropic APIs (requires `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`):
+
+```bash
+# Offline prompt-assembly & token-budget verification
+python3 personal-advisory-board/tools/run_evals.py --dry-run
+
+# Live evaluation + optional automated judge scoring
+GEMINI_API_KEY="..." python3 personal-advisory-board/tools/run_evals.py --provider gemini --judge --id mentor-blunt-evidence-led
+```
+
 This verifies:
-- **Memory CLI & privacy** ([test_memory.py](personal-advisory-board/evals/test_memory.py)): multi-visit timelines, schema compatibility, cross-lingual recall, filtering, Markdown/JSON export, speaker isolation, and version-conflict protection.
-- **Package integrity** ([test_package.py](personal-advisory-board/evals/test_package.py)): valid YAML frontmatter on every skill, 1:1 skill routing in `personal-advisory-board/PROJECT_INSTRUCTIONS.md`, zero broken internal doc links, and 100% skill coverage across the **27 behavioral eval scenarios** in [evals.json](personal-advisory-board/evals/evals.json).
+- **Memory CLI & privacy** ([test_memory.py](personal-advisory-board/evals/test_memory.py)): multi-visit timelines, schema compatibility, cross-lingual + Arabizi recall, filtering, Markdown/JSON export, speaker isolation, and version-conflict protection.
+- **Package integrity & tools** ([test_package.py](personal-advisory-board/evals/test_package.py)): valid YAML frontmatter on every skill, 1:1 skill routing in `personal-advisory-board/PROJECT_INSTRUCTIONS.md`, zero broken internal doc links, `run_evals.py --dry-run`, `export_bundle.py`, and 100% skill coverage across the **27 behavioral eval scenarios** in [evals.json](personal-advisory-board/evals/evals.json).
 
 ---
 

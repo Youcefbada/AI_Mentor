@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run memory and package integrity tests
+        run: python3 -m unittest discover -s personal-advisory-board/evals -v
+      - name: Verify eval runner dry-run
+        run: python3 personal-advisory-board/tools/run_evals.py --dry-run > /dev/null
+      - name: Verify bundle exporter
+        run: |
+          python3 personal-advisory-board/tools/export_bundle.py --mode single-file --out /tmp/mentor_bundle.md
+          python3 personal-advisory-board/tools/export_bundle.py --mode skills-dir --dest /tmp/exported_skills

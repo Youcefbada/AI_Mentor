@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -91,6 +94,45 @@ class PackageIntegrityTests(unittest.TestCase):
                 covered_skills.add(skill)
 
         self.assertEqual(covered_skills, valid_skills, f"Skills missing from evals: {valid_skills - covered_skills}")
+
+    def test_eval_runner_dry_run_and_bundle_exporter(self):
+        eval_runner = ROOT / "tools" / "run_evals.py"
+        proc = subprocess.run(
+            [sys.executable, str(eval_runner), "--dry-run"],
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["mode"], "dry-run")
+        self.assertGreaterEqual(report["count"], 27)
+        for item in report["results"]:
+            self.assertIn("human-conversation", item["loaded_skills"])
+            self.assertGreater(item["system_chars"], 1000)
+
+        exporter = ROOT / "tools" / "export_bundle.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bundle_path = tmp_path / "bundle.md"
+            res_single = subprocess.run(
+                [sys.executable, str(exporter), "--mode", "single-file", "--out", str(bundle_path)],
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(res_single.returncode, 0, res_single.stderr)
+            bundle_text = bundle_path.read_text(encoding="utf-8")
+            self.assertIn("PERSONAL ADVISORY BOARD", bundle_text)
+            self.assertIn("## Skill: senior-ai-engineering", bundle_text)
+
+            skills_dest = tmp_path / "skills"
+            res_dir = subprocess.run(
+                [sys.executable, str(exporter), "--mode", "skills-dir", "--dest", str(skills_dest)],
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(res_dir.returncode, 0, res_dir.stderr)
+            exported_folders = sorted(p.name for p in skills_dest.iterdir() if p.is_dir())
+            self.assertEqual(len(exported_folders), 12)
 
 
 if __name__ == "__main__":

@@ -94,9 +94,13 @@ class MemoryVisits(unittest.TestCase):
         self.assertEqual(self.cli("recall", "الخدمه")[0]["name"], "freelance-rate")
         # French accent folding (NFKD)
         self.assertEqual(self.cli("recall", "resume")[0]["name"], "freelance-rate")
-        # Cross-lingual Darija <-> English synonym recall
+        # Cross-lingual Darija <-> English <-> French <-> Arabizi synonym recall
         self.assertEqual(self.cli("recall", "etudes")[0]["name"], "study-hours")
+        self.assertEqual(self.cli("recall", "qraya")[0]["name"], "study-hours")
         self.assertEqual(self.cli("recall", "budget")[0]["name"], "freelance-rate")
+        self.assertEqual(self.cli("recall", "flous")[0]["name"], "freelance-rate")
+        # Timeline includes version
+        self.assertEqual(self.cli("timeline", "study-hours")[0]["version"], 1)
 
         # Filters, topics, brief constraints, and exports
         self.assertEqual(len(self.cli("list", "--kind", "constraint")), 1)

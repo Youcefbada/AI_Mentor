@@ -8,6 +8,7 @@ A practical, modular set of Markdown skills and local SQLite memory tools for a 
 - `skills/`: 12 modular `SKILL.md` skills covering conversation, life mentoring, business strategy, senior AI engineering, mindset, education/career, travel/relocation, life strategy, financial literacy, social intelligence, psychological support, and critical thinking.
 - `knowledge/FRAMEWORKS.md`: field reference of decision models, unit economics formulas, engineering/ML evaluation checklists, habit diagnostics, and communication scripts.
 - `tools/mentor_memory.py`: zero-dependency Python + SQLite local memory CLI with cross-lingual Darija/Arabic/French/English recall, goal-decision-commitment-outcome-check-in tracking, briefings, timelines, topic indexing, and JSON/Markdown export.
+- `tools/`: zero-dependency Python CLIs (`mentor_memory.py`, `run_evals.py`, `export_bundle.py`).
 - `evals/`: automated unit & package integrity tests (`evals/test_memory.py`, `evals/test_package.py`) and 27 behavioral eval scenarios (`evals/evals.json`).
 - `github_resources/GITHUB_RESOURCES.md`: external Agent Skills references and integration cautions.
 

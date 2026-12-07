@@ -64,18 +64,18 @@ PARENTS = {
 
 TRACK_FIELDS = ("parent_id", "day", "review", "result")
 
-# Lightweight cross-lingual synonym groups for Darija / Arabic / French / English recall.
+# Lightweight cross-lingual synonym groups for Darija / Arabizi / Arabic / French / English recall.
 SYNONYM_GROUPS = (
-    {"قرايه", "دراسه", "تعليم", "جامعه", "امتحان", "شهاده", "study", "studies", "learning", "exam", "university", "etude", "etudes", "universite", "diplome"},
-    {"خدمه", "شغل", "عمل", "وظيفه", "فريلانس", "work", "job", "career", "freelance", "travail", "emploi", "carriere"},
-    {"مشروع", "بيزنس", "ستارتاب", "فكره", "تجاره", "saas", "startup", "business", "project", "idea", "projet", "entreprise", "idee"},
-    {"فلوس", "دراهم", "مال", "ميزانيه", "ربح", "خساره", "سعر", "توفير", "money", "budget", "finance", "income", "pricing", "profit", "argent", "revenu", "dzd"},
-    {"زبون", "كليون", "عميل", "مبيعات", "تسويق", "سوق", "client", "customer", "sales", "marketing", "market", "vente", "marche"},
-    {"سفر", "فيزا", "هجره", "اقامه", "خارج", "المانيا", "فرنسا", "كندا", "travel", "visa", "relocation", "immigration", "abroad", "voyage", "etranger"},
-    {"نوم", "رقاد", "صحه", "رياضه", "تعب", "طاقه", "رايحه", "sleep", "health", "sport", "energy", "fatigue", "sante", "sommeil"},
-    {"عايله", "عائله", "دار", "والدين", "بابا", "يما", "زواج", "علاقه", "family", "parents", "relationship", "famille", "relation"},
-    {"انضباط", "عاده", "وقت", "تركيز", "تسويف", "روتين", "تنظيم", "discipline", "habit", "habits", "focus", "routine", "procrastination", "time", "temps", "habitude"},
-    {"برمجه", "كود", "تطبيق", "موقع", "ذكاء", "ai", "ml", "llm", "rag", "code", "dev", "software", "architecture", "python", "data"},
+    {"قرايه", "دراسه", "تعليم", "جامعه", "امتحان", "شهاده", "qraya", "9raya", "dirassa", "study", "studies", "learning", "exam", "university", "etude", "etudes", "universite", "diplome"},
+    {"خدمه", "شغل", "عمل", "وظيفه", "فريلانس", "khedma", "5edma", "chghol", "work", "job", "career", "freelance", "travail", "emploi", "carriere"},
+    {"مشروع", "بيزنس", "ستارتاب", "فكره", "تجاره", "machrou3", "machrou", "fekra", "saas", "startup", "business", "project", "idea", "projet", "entreprise", "idee"},
+    {"فلوس", "دراهم", "مال", "ميزانيه", "ربح", "خساره", "سعر", "توفير", "flous", "drahem", "souma", "money", "budget", "finance", "income", "pricing", "profit", "argent", "revenu", "dzd"},
+    {"زبون", "كليون", "عميل", "مبيعات", "تسويق", "سوق", "klyon", "klion", "zboun", "client", "customer", "sales", "marketing", "market", "vente", "marche"},
+    {"سفر", "فيزا", "هجره", "اقامه", "خارج", "المانيا", "فرنسا", "كندا", "safar", "viza", "almania", "fransa", "travel", "visa", "relocation", "immigration", "abroad", "voyage", "etranger"},
+    {"نوم", "رقاد", "صحه", "رياضه", "تعب", "طاقه", "رايحه", "noum", "rgad", "sa7a", "saha", "ta3ab", "sleep", "health", "sport", "energy", "fatigue", "sante", "sommeil"},
+    {"عايله", "عائله", "دار", "والدين", "بابا", "يما", "زواج", "علاقه", "3ayla", "ayla", "dar", "baba", "yemma", "family", "parents", "relationship", "famille", "relation"},
+    {"انضباط", "عاده", "وقت", "تركيز", "تسويف", "روتين", "تنظيم", "wa9t", "waqt", "tarkiz", "routine", "discipline", "habit", "habits", "focus", "procrastination", "time", "temps", "habitude"},
+    {"برمجه", "كود", "تطبيق", "موقع", "ذكاء", "barmaja", "ai", "ml", "llm", "rag", "code", "dev", "software", "architecture", "python", "data"},
 )
 SYNONYM_MAP = {}
 for _group in SYNONYM_GROUPS:
@@ -319,7 +319,7 @@ def timeline(db, person, key, full=False):
         WITH RECURSIVE branch(id) AS (
           SELECT ? UNION ALL SELECT t.memory_id FROM memory_track t JOIN branch b ON t.parent_id=b.id
         )
-        SELECT m.name, m.kind, m.note, m.quote, x.day, x.review, x.result, p.name AS parent, m.updated
+        SELECT m.name, m.kind, m.version, m.note, m.quote, x.day, x.review, x.result, p.name AS parent, m.updated
         FROM branch b JOIN memory m ON m.id=b.id
         LEFT JOIN memory_track x ON x.memory_id=m.id LEFT JOIN memory p ON p.id=x.parent_id
         WHERE m.person=? ORDER BY COALESCE(x.day, date(m.updated)), m.id
@@ -523,7 +523,7 @@ def main():
     args = arguments()
     person = normalized(args.person)
     if not person:
-        raise ValueError("Empty speaker name")
+        raise ValueError("Empty speaker name ")
     os.umask(0o077)
     args.db.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     db = sqlite3.connect(args.db, timeout=10, isolation_level=None)

@@ -5,4 +5,5 @@ __pycache__/
 *.py[cod]
 *.sqlite3
 *.db
+dist/
 personal-advisory-board/private/
